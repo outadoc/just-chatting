@@ -151,6 +151,11 @@ public class ChatViewModel internal constructor(
             val raid: Raid?,
         ) : Action()
 
+        data class UpdateRaidTargetProfileImage(
+            val targetId: String,
+            val profileImageUrl: String,
+        ) : Action()
+
         data class UpdatePinnedMessage(
             val pinnedMessage: PinnedMessage?,
         ) : Action()
@@ -796,6 +801,35 @@ public class ChatViewModel internal constructor(
                             logError<ChatViewModel>(exception) { "Failed to load shared chat source channels" }
                         }
                 }.catch { e -> logError<ChatViewModel>(e) { "Source channels pipeline failed" } }
+                .launchIn(scope)
+
+            // EventSub raid events don't carry the target's profile picture,
+            // so look it up separately once we know who the raid is going to.
+            state
+                .filterIsInstance<State.Chatting>()
+                .map { state ->
+                    state.ongoingEvents.outgoingRaid
+                        ?.takeIf { raid -> raid.targetProfileImageUrl == null }
+                        ?.targetId
+                }.distinctUntilChanged()
+                .filterNotNull()
+                .flatMapLatest { targetId ->
+                    twitchRepository.getUserById(targetId)
+                }.onEach { result ->
+                    result
+                        .onSuccess { user ->
+                            if (user.profileImageUrl.isNotBlank()) {
+                                dispatchIfCurrent(
+                                    Action.UpdateRaidTargetProfileImage(
+                                        targetId = user.id,
+                                        profileImageUrl = user.profileImageUrl,
+                                    ),
+                                )
+                            }
+                        }.onFailure { exception ->
+                            logError<ChatViewModel>(exception) { "Failed to load raid target" }
+                        }
+                }.catch { e -> logError<ChatViewModel>(e) { "Raid target pipeline failed" } }
                 .launchIn(scope)
 
             state

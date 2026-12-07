@@ -2,6 +2,7 @@ package fr.outadoc.justchatting.feature.chat.presentation
 
 import fr.outadoc.justchatting.feature.chat.domain.model.ChatListItem
 import fr.outadoc.justchatting.feature.chat.domain.model.Chatter
+import fr.outadoc.justchatting.feature.chat.domain.model.Raid
 import fr.outadoc.justchatting.utils.core.isOdd
 import fr.outadoc.justchatting.utils.core.roundUpOddToEven
 import fr.outadoc.justchatting.utils.logging.logDebug
@@ -37,6 +38,7 @@ internal class ChatStateReducer {
             is ChatViewModel.Action.UpdateEmotes -> action.reduce(state)
             is ChatViewModel.Action.UpdateStreamDetails -> action.reduce(state)
             is ChatViewModel.Action.UpdateRaidAnnouncement -> action.reduce(state)
+            is ChatViewModel.Action.UpdateRaidTargetProfileImage -> action.reduce(state)
             is ChatViewModel.Action.UpdatePinnedMessage -> action.reduce(state)
             is ChatViewModel.Action.ShowMessageActions -> action.reduce(state)
             is ChatViewModel.Action.UpdateStreamInfoVisibility -> action.reduce(state)
@@ -292,13 +294,46 @@ internal class ChatStateReducer {
 
     private fun ChatViewModel.Action.UpdateRaidAnnouncement.reduce(state: ChatViewModel.State): ChatViewModel.State {
         if (state !is ChatViewModel.State.Chatting) return state
+
+        // Keep the profile picture we already resolved if the update doesn't carry one
+        val previousRaid = state.ongoingEvents.outgoingRaid
+        val previousImageUrl =
+            previousRaid
+                ?.takeIf { previous -> previous.targetId == raid?.targetId }
+                ?.targetProfileImageUrl
+
         return state.copy(
             ongoingEvents =
                 state.ongoingEvents.copy(
-                    outgoingRaid = raid,
+                    outgoingRaid =
+                        if (raid != null && raid.targetProfileImageUrl == null && previousImageUrl != null) {
+                            raid.withTargetProfileImageUrl(previousImageUrl)
+                        } else {
+                            raid
+                        },
                 ),
         )
     }
+
+    private fun ChatViewModel.Action.UpdateRaidTargetProfileImage.reduce(state: ChatViewModel.State): ChatViewModel.State {
+        if (state !is ChatViewModel.State.Chatting) return state
+
+        val raid = state.ongoingEvents.outgoingRaid
+        if (raid == null || raid.targetId != targetId) return state
+
+        return state.copy(
+            ongoingEvents =
+                state.ongoingEvents.copy(
+                    outgoingRaid = raid.withTargetProfileImageUrl(profileImageUrl),
+                ),
+        )
+    }
+
+    private fun Raid.withTargetProfileImageUrl(url: String): Raid =
+        when (this) {
+            is Raid.Preparing -> copy(targetProfileImageUrl = url)
+            is Raid.Go -> copy(targetProfileImageUrl = url)
+        }
 
     private fun ChatViewModel.Action.ShowMessageActions.reduce(state: ChatViewModel.State): ChatViewModel.State {
         if (state !is ChatViewModel.State.Chatting) return state

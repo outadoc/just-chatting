@@ -894,6 +894,136 @@ internal class ChatStateReducerTest {
         assertNull(result.ongoingEvents.outgoingRaid)
     }
 
+    @Test
+    fun `UpdateRaidAnnouncement keeps the resolved profile image for the same target`() {
+        val state =
+            testChattingState.copy(
+                ongoingEvents =
+                    OngoingEvents(
+                        outgoingRaid =
+                            Raid.Preparing(
+                                targetId = "t",
+                                targetLogin = "t",
+                                targetDisplayName = "T",
+                                targetProfileImageUrl = "https://example.com/t.png",
+                                viewerCount = 10,
+                            ),
+                    ),
+            )
+        val action =
+            ChatViewModel.Action.UpdateRaidAnnouncement(
+                raid =
+                    Raid.Go(
+                        targetId = "t",
+                        targetLogin = "t",
+                        targetDisplayName = "T",
+                        targetProfileImageUrl = null,
+                        viewerCount = 12,
+                    ),
+            )
+
+        val result = reducer.reduce(action, state)
+
+        assertIs<ChatViewModel.State.Chatting>(result)
+        val raid = assertIs<Raid.Go>(result.ongoingEvents.outgoingRaid)
+        assertEquals("https://example.com/t.png", raid.targetProfileImageUrl)
+        assertEquals(12, raid.viewerCount)
+    }
+
+    @Test
+    fun `UpdateRaidAnnouncement does not keep the profile image of a different target`() {
+        val state =
+            testChattingState.copy(
+                ongoingEvents =
+                    OngoingEvents(
+                        outgoingRaid =
+                            Raid.Go(
+                                targetId = "a",
+                                targetLogin = "a",
+                                targetDisplayName = "A",
+                                targetProfileImageUrl = "https://example.com/a.png",
+                                viewerCount = 10,
+                            ),
+                    ),
+            )
+        val action =
+            ChatViewModel.Action.UpdateRaidAnnouncement(
+                raid =
+                    Raid.Go(
+                        targetId = "b",
+                        targetLogin = "b",
+                        targetDisplayName = "B",
+                        targetProfileImageUrl = null,
+                        viewerCount = 10,
+                    ),
+            )
+
+        val result = reducer.reduce(action, state)
+
+        assertIs<ChatViewModel.State.Chatting>(result)
+        assertNull(result.ongoingEvents.outgoingRaid?.targetProfileImageUrl)
+    }
+
+    // endregion
+
+    // region Action: UpdateRaidTargetProfileImage
+
+    @Test
+    fun `UpdateRaidTargetProfileImage fills in the image for the matching target`() {
+        val state =
+            testChattingState.copy(
+                ongoingEvents =
+                    OngoingEvents(
+                        outgoingRaid =
+                            Raid.Go(
+                                targetId = "t",
+                                targetLogin = "t",
+                                targetDisplayName = "T",
+                                targetProfileImageUrl = null,
+                                viewerCount = 10,
+                            ),
+                    ),
+            )
+        val action =
+            ChatViewModel.Action.UpdateRaidTargetProfileImage(
+                targetId = "t",
+                profileImageUrl = "https://example.com/t.png",
+            )
+
+        val result = reducer.reduce(action, state)
+
+        assertIs<ChatViewModel.State.Chatting>(result)
+        assertEquals("https://example.com/t.png", result.ongoingEvents.outgoingRaid?.targetProfileImageUrl)
+    }
+
+    @Test
+    fun `UpdateRaidTargetProfileImage ignores a stale target`() {
+        val state =
+            testChattingState.copy(
+                ongoingEvents =
+                    OngoingEvents(
+                        outgoingRaid =
+                            Raid.Go(
+                                targetId = "t",
+                                targetLogin = "t",
+                                targetDisplayName = "T",
+                                targetProfileImageUrl = null,
+                                viewerCount = 10,
+                            ),
+                    ),
+            )
+        val action =
+            ChatViewModel.Action.UpdateRaidTargetProfileImage(
+                targetId = "other",
+                profileImageUrl = "https://example.com/other.png",
+            )
+
+        val result = reducer.reduce(action, state)
+
+        assertIs<ChatViewModel.State.Chatting>(result)
+        assertNull(result.ongoingEvents.outgoingRaid?.targetProfileImageUrl)
+    }
+
     // endregion
 
     // region Action: UpdateStreamInfoVisibility

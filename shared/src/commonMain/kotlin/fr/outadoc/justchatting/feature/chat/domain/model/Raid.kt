@@ -4,19 +4,25 @@ import androidx.compose.runtime.Immutable
 
 @Immutable
 public sealed class Raid {
+    public abstract val targetId: String
+    public abstract val targetLogin: String
+    public abstract val targetDisplayName: String
+    public abstract val targetProfileImageUrl: String?
+    public abstract val viewerCount: Int
+
     public data class Preparing(
-        val targetId: String,
-        val targetLogin: String,
-        val targetDisplayName: String,
-        val targetProfileImageUrl: String?,
-        val viewerCount: Int,
+        override val targetId: String,
+        override val targetLogin: String,
+        override val targetDisplayName: String,
+        override val targetProfileImageUrl: String?,
+        override val viewerCount: Int,
     ) : Raid()
 
     public data class Go(
-        val targetId: String,
-        val targetLogin: String,
-        val targetDisplayName: String,
-        val targetProfileImageUrl: String?,
-        val viewerCount: Int,
+        override val targetId: String,
+        override val targetLogin: String,
+        override val targetDisplayName: String,
+        override val targetProfileImageUrl: String?,
+        override val viewerCount: Int,
     ) : Raid()
 }

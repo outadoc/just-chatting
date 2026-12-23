@@ -32,6 +32,18 @@ internal fun ChatInputLongMessageScreenshotTest() {
     }
 }
 
+// The corners must keep the same radius as on a single line, no matter how tall the field gets.
+@PreviewTest
+@Preview(widthDp = 320)
+@Composable
+internal fun ChatInputManyLinesScreenshotTest() {
+    AppTheme {
+        ChatInput(
+            message = TextFieldValue(List(21) { "htyLUL" }.joinToString(separator = " ")),
+        )
+    }
+}
+
 @PreviewTest
 @Preview
 @Composable

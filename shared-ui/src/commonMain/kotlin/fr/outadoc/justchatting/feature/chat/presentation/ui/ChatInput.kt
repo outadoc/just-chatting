@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -225,7 +224,8 @@ internal fun ChatTextField(
         value = message,
         singleLine = false,
         onValueChange = onMessageChange,
-        shape = CircleShape,
+        // Half the height of a single-line field: pill-shaped on one line, constant corners beyond that
+        shape = RoundedCornerShape(28.dp),
         textStyle = MaterialTheme.typography.bodyLarge,
         keyboardOptions =
             KeyboardOptions(

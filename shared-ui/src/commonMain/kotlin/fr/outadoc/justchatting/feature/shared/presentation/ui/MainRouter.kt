@@ -62,6 +62,10 @@ internal fun MainRouter(
     val isTwoPane = directive.maxHorizontalPartitions > 1
     val listDetailStrategy =
         rememberListDetailSceneStrategy<NavKey>(
+            // Let the Material scaffold handle single-pane layouts too, so that list <-> detail
+            // navigation on phones uses its pane motion and predictive back handling, instead of
+            // NavDisplay's default scale-out transition.
+            shouldHandleSinglePaneLayout = true,
             directive = directive,
             paneExpansionDragHandle = { state -> DragHandle(state = state) },
         )

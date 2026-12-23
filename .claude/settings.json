@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/project-checks.sh",
+            "timeout": 300,
+            "statusMessage": "Running project checks..."
+          }
+        ]
+      }
+    ]
+  }
+}

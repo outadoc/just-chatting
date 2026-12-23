@@ -20,6 +20,7 @@ import fr.outadoc.justchatting.utils.core.TimeZoneProvider
 import fr.outadoc.justchatting.utils.http.toUri
 import fr.outadoc.justchatting.utils.presentation.OnLifecycleEvent
 import fr.outadoc.justchatting.utils.presentation.areBubblesSupported
+import fr.outadoc.justchatting.utils.presentation.currentHostLifecycleOwner
 import fr.outadoc.justchatting.utils.presentation.isDark
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -63,7 +64,10 @@ internal fun ChannelChatScreen(
     val canOpenInBubble: Boolean =
         !isStandalone && areBubblesSupported()
 
+    // Watch the host's lifecycle rather than the nav entry's: popping the chat entry pauses it too,
+    // and we only want a bubble when the whole app goes to the background, not when navigating back.
     OnLifecycleEvent(
+        lifecycleOwner = currentHostLifecycleOwner(),
         onPause = {
             if (user != null && canOpenInBubble) {
                 notifier.notify(user = user)

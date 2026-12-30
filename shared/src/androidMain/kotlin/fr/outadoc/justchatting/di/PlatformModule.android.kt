@@ -79,7 +79,7 @@ internal actual val platformModule: Module
             }
             single {
                 CrashRecorder(
-                    crashFilePath = get(named("logsDirectory")) / "last-crash.txt",
+                    crashFilePath = get<Path>(named("logsDirectory")) / "last-crash.txt",
                     fileSystem = FileSystem.SYSTEM,
                     clock = get(),
                     appVersionNameProvider = get(),

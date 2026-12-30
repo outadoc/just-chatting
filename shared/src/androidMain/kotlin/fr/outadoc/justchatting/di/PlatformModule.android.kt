@@ -22,6 +22,7 @@ import fr.outadoc.justchatting.feature.preferences.presentation.LogRepository
 import fr.outadoc.justchatting.feature.preferences.presentation.NoopAppUpdateChecker
 import fr.outadoc.justchatting.utils.http.AndroidHttpClientProvider
 import fr.outadoc.justchatting.utils.http.BaseHttpClientProvider
+import fr.outadoc.justchatting.utils.logging.CrashRecorder
 import fr.outadoc.justchatting.utils.logging.FileLogStrategy
 import fr.outadoc.justchatting.utils.logging.LogStrategy
 import okio.FileSystem
@@ -76,12 +77,21 @@ internal actual val platformModule: Module
                     clock = get(),
                 )
             }
+            single {
+                CrashRecorder(
+                    crashFilePath = get(named("logsDirectory")) / "last-crash.txt",
+                    fileSystem = FileSystem.SYSTEM,
+                    clock = get(),
+                    appVersionNameProvider = get(),
+                )
+            }
             single<LogRepository> {
                 AndroidLogRepository(
                     applicationContext = get(),
                     logFilePath = get(named("logFilePath")),
                     dumpDirectory = get(named("logsDirectory")),
                     fileSystem = FileSystem.SYSTEM,
+                    crashRecorder = get(),
                     dispatchersProvider = get(),
                     clock = get(),
                 )

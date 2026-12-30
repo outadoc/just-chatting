@@ -24,6 +24,7 @@ import fr.outadoc.justchatting.feature.preferences.presentation.LogRepository
 import fr.outadoc.justchatting.utils.http.BaseHttpClientProvider
 import fr.outadoc.justchatting.utils.http.DesktopHttpClientProvider
 import fr.outadoc.justchatting.utils.logging.CompositeLogStrategy
+import fr.outadoc.justchatting.utils.logging.CrashRecorder
 import fr.outadoc.justchatting.utils.logging.FileLogStrategy
 import fr.outadoc.justchatting.utils.logging.JvmLogStrategy
 import fr.outadoc.justchatting.utils.logging.LogStrategy
@@ -86,11 +87,20 @@ internal actual val platformModule: Module
                     ),
                 )
             }
+            single {
+                CrashRecorder(
+                    crashFilePath = logsDirectory / "last-crash.txt",
+                    fileSystem = FileSystem.SYSTEM,
+                    clock = get(),
+                    appVersionNameProvider = get(),
+                )
+            }
             single<LogRepository> {
                 FileLogRepository(
                     logFilePath = logFilePath,
                     dumpDirectory = logsDirectory,
                     fileSystem = FileSystem.SYSTEM,
+                    crashRecorder = get(),
                     dispatchersProvider = get(),
                     clock = get(),
                 )

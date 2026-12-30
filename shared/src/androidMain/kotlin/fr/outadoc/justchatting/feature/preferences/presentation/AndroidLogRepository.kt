@@ -2,6 +2,7 @@ package fr.outadoc.justchatting.feature.preferences.presentation
 
 import android.content.Context
 import fr.outadoc.justchatting.utils.core.DispatchersProvider
+import fr.outadoc.justchatting.utils.logging.CrashRecorder
 import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.Path
@@ -12,9 +13,17 @@ internal class AndroidLogRepository(
     logFilePath: Path,
     dumpDirectory: Path,
     fileSystem: FileSystem,
+    crashRecorder: CrashRecorder,
     private val dispatchersProvider: DispatchersProvider,
     clock: Clock,
-) : FileLogRepository(logFilePath, dumpDirectory, fileSystem, dispatchersProvider, clock) {
+) : FileLogRepository(
+        logFilePath = logFilePath,
+        dumpDirectory = dumpDirectory,
+        fileSystem = fileSystem,
+        crashRecorder = crashRecorder,
+        dispatchersProvider = dispatchersProvider,
+        clock = clock,
+    ) {
     override suspend fun exportLogs(): LogExportResult =
         withContext(dispatchersProvider.io) {
             LogExportResult.Share(

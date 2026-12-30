@@ -123,6 +123,7 @@ nucleus-core-runtime = { module = "dev.nucleusframework:nucleus.core-runtime", v
 nucleus-darkmode-detector = { module = "dev.nucleusframework:nucleus.darkmode-detector", version.ref = "nucleus" }
 nucleus-updater-runtime = { module = "dev.nucleusframework:nucleus.updater-runtime", version.ref = "nucleus" }
 okio = "com.squareup.okio:okio:3.18.2"
+okio-fakefilesystem = "com.squareup.okio:okio-fakefilesystem:3.18.2"
 okhttp = "com.squareup.okhttp3:okhttp:5.5.0"
 screenshot-validation-api = { module = "com.android.tools.screenshot:screenshot-validation-api", version.ref = "screenshot" }
 sqldelight-driver-android = { module = "app.cash.sqldelight:android-driver", version.ref = "sqldelight" }
